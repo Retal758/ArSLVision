@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArSLVision · Arabic Sign Language Alphabet Recognition</title>
+<link rel="icon" href="/static/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+/* ---- app layout: one screen, results in tabs, About as its own tab ---- */
+body{background:var(--bg)}
+.wrap{max-width:1400px}
+.nav-in{height:60px}
+.vtabs{display:flex;gap:4px;margin-left:24px}
+.vtabs button{font:inherit;font-weight:700;font-size:14px;color:var(--muted);background:none;border:0;padding:8px 14px;border-radius:10px;cursor:pointer}
+.vtabs button:hover{background:#eef3f9;color:var(--navy)}
+.vtabs button.on{background:#e6f6f6;color:var(--teal)}
+.device{margin-left:auto}
+.view{padding-top:24px;padding-bottom:48px}
+.view[hidden]{display:none}
+
+.app{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+.side{padding:20px}
+.side .drop-empty{height:170px}
+.side .mini-title{margin:16px 0 8px}
+.side .tasks{gap:6px}
+.side .task{padding:7px 10px;gap:10px}
+.side .task b{font-size:13px}
+.side .task small{display:none}
+.side .t-ic{width:28px;height:28px}
+.side .members-pick{gap:6px}
+.side .btn.big{margin-top:14px;width:100%}
+
+.main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.main .output{min-height:300px}
+#result-more{margin-top:0;gap:0}
+.main .gallery,.main .gallery.g5{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.rtabs button{display:flex;align-items:center;gap:7px;font:inherit;font-weight:700;font-size:13.5px;color:var(--muted);background:none;border:0;padding:9px 14px;border-radius:10px;cursor:pointer}
+.rtabs button svg{width:16px;height:16px}
+.rtabs button:hover{color:var(--navy);background:#f3f6fa}
+.rtabs button.on{background:linear-gradient(135deg,var(--teal),var(--navy));color:#fff}
+.rtabs button[hidden]{display:none}
+.panel{display:flex;flex-direction:column;gap:20px;margin-top:16px}
+.panel[hidden]{display:none}
+
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+.about-grid h3,.about-block h3{display:flex;align-items:center;gap:10px;color:var(--navy);font-size:18px;margin-bottom:10px}
+.about-grid h3 svg,.about-block h3 svg{width:20px;height:20px;color:var(--teal)}
+.about-grid p{color:#334155;font-size:14.5px}
+.about-block{margin-bottom:20px}
+.about-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.about-head h2{font-size:26px;color:var(--navy)}
+.about-head span{color:var(--muted);font-weight:600}
+.about-head b{color:var(--navy)}
+@media (max-width:1000px){.app{grid-template-columns:1fr}.side{position:static;max-height:none}.about-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!-- SVG icon sprite (same icons as the full page) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.6-1.1l3.7-6a.7.7 0 0 1 1.2 0l3.7 6a.7.7 0 0 1-.6 1.1z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#"><img src="/static/icon.png" alt=""><span>ArSL<b>Vision</b></span></a>
+    <div class="vtabs" id="vtabs">
+      <button class="on" data-v="analyze">Analyze</button>
+      <button data-v="about">About</button>
+    </div>
+    <span class="device" id="device"><svg><use href="#i-cpu"/></svg><span>loading…</span></span>
+  </div>
+</header>
+
+<!-- =============================== ANALYZE =============================== -->
+<main class="view wrap" id="view-analyze">
+  <div class="app">
+    <aside class="card controls side">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" hidden>
+        <div class="drop-empty" id="drop-empty">
+          <div class="drop-ic"><svg><use href="#i-upload"/></svg></div>
+          <b>Drop an image or click to browse</b>
+          <small id="drop-hint">JPG or PNG, up to 10 MB</small>
+        </div>
+        <img id="preview" alt="" hidden>
+        <button type="button" class="clear" id="clear" hidden title="Remove"><svg><use href="#i-x"/></svg></button>
+      </label>
+      <div class="examples-wrap"><div class="mini-title"><svg><use href="#i-image"/></svg>Test images</div><div class="examples" id="examples"></div></div>
+      <button class="btn primary big" id="run"><svg><use href="#i-spark"/></svg><span>Analyze</span></button>
+
+      <div class="mini-title"><svg><use href="#i-layers"/></svg>Tasks</div>
+      <div class="tasks" id="tasks">
+        <label class="task on"><input type="checkbox" value="framework" checked><span class="t-ic c1"><svg><use href="#i-spark"/></svg></span><span><b>Framework (main contribution)</b><small>4 stages</small></span></label>
+        <label class="task on"><input type="checkbox" value="classification_a1" checked><span class="t-ic c2"><svg><use href="#i-layers"/></svg></span><span><b>Assignment 1 models</b><small>classical + CNNs</small></span></label>
+        <label class="task on"><input type="checkbox" value="classification_a2" checked><span class="t-ic c3"><svg><use href="#i-brain"/></svg></span><span><b>Assignment 2 classifiers</b><small>pre-trained</small></span></label>
+        <label class="task on"><input type="checkbox" value="detection" checked><span class="t-ic c4"><svg><use href="#i-scan"/></svg></span><span><b>Detection</b><small>4 detectors</small></span></label>
+        <label class="task on"><input type="checkbox" value="segmentation" checked><span class="t-ic c5"><svg><use href="#i-shape"/></svg></span><span><b>Segmentation</b><small>4 models</small></span></label>
+      </div>
+
+      <div class="mini-title"><svg><use href="#i-users"/></svg>Members' models</div>
+      <div class="members-pick" id="members-pick"></div>
+
+      <div class="mini-title"><svg><use href="#i-flame"/></svg>Grad-CAM</div>
+      <select id="gradcam" class="select"><option value="none">No Grad-CAM</option></select>
+
+    </aside>
+
+    <section class="main">
+      <div class="card output" id="output">
+        <div class="placeholder" id="placeholder">
+          <div class="ph-art"><svg><use href="#i-hand"/></svg></div>
+          <h3>Upload an image to start</h3>
+          <p>Choose a photo of one hand signing a letter, or pick a test image, then press Analyze.</p>
+        </div>
+        <div class="loading" id="loading" hidden>
+          <div class="spinner"></div>
+          <h3>Analyzing…</h3>
+          <ol class="ld-steps">
+            <li><svg><use href="#i-scan"/></svg>Detecting the hand with 4 detectors</li>
+            <li><svg><use href="#i-shape"/></svg>Segmenting the hand with 4 models</li>
+            <li><svg><use href="#i-brain"/></svg>Running the members' classifiers</li>
+            <li><svg><use href="#i-spark"/></svg>Fusing all branches</li>
+          </ol>
+        </div>
+        <div id="result-main" hidden></div>
+      </div>
+
+      <div id="result-more" hidden>
+        <div class="rtabs" id="rtabs">
+          <button data-p="framework" class="on"><svg><use href="#i-spark"/></svg>Framework</button>
+          <button data-p="members"><svg><use href="#i-users"/></svg>Members' models</button>
+          <button data-p="detection"><svg><use href="#i-scan"/></svg>Detection</button>
+          <button data-p="segmentation"><svg><use href="#i-shape"/></svg>Segmentation</button>
+          <button data-p="time"><svg><use href="#i-clock"/></svg>Time</button>
+        </div>
+        <div class="panel" data-p="framework">
+          <div class="block" id="blk-pipeline"><h3><svg><use href="#i-spark"/></svg>The four stages</h3><div class="pipeline" id="pipeline"></div></div>
+          <div class="block" id="blk-branches"><h3><svg><use href="#i-layers"/></svg>Stage 3 branches <small>(averaged in Stage 4)</small></h3><div class="branches" id="branches"></div></div>
+        </div>
+        <div class="panel" data-p="members" hidden>
+          <div class="block" id="blk-members"><h3><svg><use href="#i-users"/></svg>Members' models side by side</h3><div class="members-cmp" id="members-cmp"></div></div>
+        </div>
+        <div class="panel" data-p="detection" hidden>
+          <div class="block" id="blk-det"><h3><svg><use href="#i-scan"/></svg>Detection: 4 detectors</h3><div class="gallery" id="det"></div></div>
+        </div>
+        <div class="panel" data-p="segmentation" hidden>
+          <div class="block" id="blk-seg"><h3><svg><use href="#i-shape"/></svg>Segmentation: 4 models</h3><div class="gallery g5" id="seg"></div></div>
+        </div>
+        <div class="panel" data-p="time" hidden>
+          <div class="block" id="blk-time"><h3><svg><use href="#i-clock"/></svg>Inference time</h3><div class="timing" id="timing"></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- =============================== ABOUT =============================== -->
+<main class="view wrap" id="view-about" hidden>
+  <div class="about-head"><h2>About ArSLVision</h2>
+    <span><b id="st-models">61</b> trained models · <b id="st-acc">97.3%</b> framework test accuracy · 32 letters</span></div>
+
+  <div class="about-grid">
+    <div class="card">
+      <h3><svg><use href="#i-db"/></svg>Dataset</h3>
+      <p><b>ArSL21L</b>: 14,202 images of the 32 Arabic Sign Language letters, signed by 50 people. Same split by signer for every model
+      (train 10,230 · validation 1,996 · test 1,976) and the same 5 folds. 800 images have hand masks (SAM) for segmentation.</p>
+    </div>
+    <div class="card">
+      <h3><svg><use href="#i-info"/></svg>The project</h3>
+      <p>CPCS-432 Artificial Intelligence (II), King Abdulaziz University. Supervisor: <b>Dr. Arwa Basbrain</b>.
+      Main contribution (Option 2): detector ensemble → hand isolation → 9 classification branches → score fusion.
+      Flask backend (models loaded once at start-up), HTML/CSS/JavaScript frontend.</p>
+    </div>
+    <div class="card warn">
+      <h3><svg><use href="#i-alert"/></svg>Educational use only</h3>
+      <p>ArSLVision is a course project. It is <b>not</b> a certified sign-language interpreter and must not be used in medical, legal or emergency situations. It recognises single letters only.</p>
+    </div>
+  </div>
+
+  <div class="block about-block">
+    <h3><svg><use href="#i-chart"/></svg>Test results (1,976 images, 7 unseen signers)</h3>
+    <div class="highlights" id="highlights"></div>
+    <div class="tabs" id="res-tabs">
+      <button class="on" data-t="comparison">Framework vs models</button><button data-t="ablation">Ablation</button>
+      <button data-t="detection">Detection</button><button data-t="segmentation">Segmentation</button><button data-t="a1">Assignment 1 baselines</button>
+    </div>
+    <div class="card table-card"><div id="res-table"></div></div>
+  </div>
+
+  <div class="block about-block">
+    <h3><svg><use href="#i-users"/></svg>The team and their models</h3>
+    <div class="team" id="team-cards"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast" hidden><svg><use href="#i-alert"/></svg><span id="toast-msg"></span></div>
+<!-- same script as the full page: no change to the logic or the API -->
+<script src="/static/app.js"></script>
+<script>
+// ---- page tabs (Analyze / About)
+document.querySelectorAll("#vtabs button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll("#vtabs button").forEach((x) => x.classList.toggle("on", x === b));
+  $("#view-analyze").hidden = b.dataset.v !== "analyze";
+  $("#view-about").hidden = b.dataset.v !== "about";
+  window.scrollTo(0, 0);
+}));
+
+// ---- result tabs: one panel at a time
+function showPanel(p) {
+  document.querySelectorAll("#rtabs button").forEach((x) => x.classList.toggle("on", x.dataset.p === p));
+  document.querySelectorAll("#result-more .panel").forEach((x) => (x.hidden = x.dataset.p !== p));
+}
+document.querySelectorAll("#rtabs button").forEach((b) => (b.onclick = () => showPanel(b.dataset.p)));
+
+// after every analysis: hide the tabs of tasks that were not run, open the first available tab
+const renderFull = render;
+render = function (d) {
+  renderFull(d);
+  let first = null;
+  document.querySelectorAll("#result-more .panel").forEach((panel) => {
+    const has = [...panel.querySelectorAll(".block")].some((b) => !b.hidden);
+    const btn = document.querySelector(`#rtabs button[data-p="${panel.dataset.p}"]`);
+    btn.hidden = !has;
+    if (has && !first) first = panel.dataset.p;
+  });
+  if (first) showPanel(first);
+};
+</script>
+</body>
+</html>

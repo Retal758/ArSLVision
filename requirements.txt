@@ -1,0 +1,18 @@
+# Google Colab already provides torch, torchvision, tensorflow, scikit-learn, scikit-image, opencv, transformers, pandas.
+# The versions must match the ones used for training (Colab, December 2026).
+torch
+torchvision
+tensorflow
+scikit-learn
+scikit-image
+opencv-python-headless
+numpy
+pandas
+pyyaml
+joblib
+transformers
+ultralytics
+segmentation-models-pytorch
+flask
+matplotlib
+tabulate

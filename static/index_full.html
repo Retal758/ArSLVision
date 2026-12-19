@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArSLVision · Arabic Sign Language Alphabet Recognition</title>
+<link rel="icon" href="/static/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<!-- SVG icon sprite (Lucide-style line icons) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24"><path d="M8.3 10a.7.7 0 0 1-.6-1.1l3.7-6a.7.7 0 0 1 1.2 0l3.7 6a.7.7 0 0 1-.6 1.1z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><img src="/static/icon.png" alt=""><span>ArSL<b>Vision</b></span></a>
+    <nav>
+      <a href="#analyze">Analyze</a><a href="#how">How it works</a><a href="#results">Results</a><a href="#team">Team</a><a href="#about">About</a>
+    </nav>
+    <span class="device" id="device"><svg><use href="#i-cpu"/></svg><span>loading…</span></span>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <span class="eyebrow">CPCS-432 · Final Project · Option 2: Multi-Model Framework</span>
+      <h1>Read <span class="grad">Arabic Sign Language</span> letters from a single photo</h1>
+      <p class="lead">ArSLVision combines <b>four detectors</b>, <b>four segmentation models</b> and <b>every classifier</b> of our team into one framework that finds the hand, isolates it from the background and recognises the letter.</p>
+      <div class="cta">
+        <a class="btn primary" href="#analyze"><svg><use href="#i-hand"/></svg>Try it now</a>
+        <a class="btn ghost" href="#how">How it works<svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="stats">
+        <div><b id="st-models">61</b><span>trained models</span></div>
+        <div><b id="st-acc">97.3%</b><span>framework test accuracy</span></div>
+        <div><b>32</b><span>Arabic letters</span></div>
+        <div><b>4</b><span>team members</span></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="orbit">
+        <img class="hero-icon" src="/static/icon.png" alt="ArSLVision">
+        <span class="fl l1">ا</span><span class="fl l2">ب</span><span class="fl l3">ع</span><span class="fl l4">م</span>
+        <span class="fl l5">ص</span><span class="fl l6">ي</span><span class="fl l7">ق</span><span class="fl l8">ح</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="analyze">
+  <div class="wrap">
+    <div class="sec-head"><span class="pill"><svg><use href="#i-spark"/></svg>Live demo</span>
+      <h2>Analyze an image</h2><p>Upload a photo of one hand signing a letter, choose the tasks and the members' models, and press <b>Analyze</b>.</p></div>
+    <div class="analyze">
+      <div class="card controls">
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*" hidden>
+          <div class="drop-empty" id="drop-empty">
+            <div class="drop-ic"><svg><use href="#i-upload"/></svg></div>
+            <b>Drop an image here or click to browse</b>
+            <small id="drop-hint">JPG or PNG, up to 10 MB</small>
+          </div>
+          <img id="preview" alt="" hidden>
+          <button type="button" class="clear" id="clear" hidden title="Remove"><svg><use href="#i-x"/></svg></button>
+        </label>
+        <div class="examples-wrap"><div class="mini-title"><svg><use href="#i-image"/></svg>Or pick a test image (never used for training)</div><div class="examples" id="examples"></div></div>
+
+        <div class="mini-title"><svg><use href="#i-layers"/></svg>Tasks</div>
+        <div class="tasks" id="tasks">
+          <label class="task on"><input type="checkbox" value="framework" checked><span class="t-ic c1"><svg><use href="#i-spark"/></svg></span><span><b>ArSLVision framework</b><small>main contribution · 4 stages</small></span></label>
+          <label class="task on"><input type="checkbox" value="classification_a1" checked><span class="t-ic c2"><svg><use href="#i-layers"/></svg></span><span><b>Assignment 1 models</b><small>classical features + CNNs</small></span></label>
+          <label class="task on"><input type="checkbox" value="classification_a2" checked><span class="t-ic c3"><svg><use href="#i-brain"/></svg></span><span><b>Assignment 2 classifiers</b><small>transfer learning · fine-tuning · improved</small></span></label>
+          <label class="task on"><input type="checkbox" value="detection" checked><span class="t-ic c4"><svg><use href="#i-scan"/></svg></span><span><b>Detection</b><small>4 detectors with boxes</small></span></label>
+          <label class="task on"><input type="checkbox" value="segmentation" checked><span class="t-ic c5"><svg><use href="#i-shape"/></svg></span><span><b>Segmentation</b><small>4 hand-mask models</small></span></label>
+        </div>
+
+        <div class="mini-title"><svg><use href="#i-users"/></svg>Members' classification models</div>
+        <div class="members-pick" id="members-pick"></div>
+
+        <div class="mini-title"><svg><use href="#i-flame"/></svg>Grad-CAM (where a member's model looks)</div>
+        <select id="gradcam" class="select"><option value="none">No Grad-CAM</option></select>
+
+        <button class="btn primary big" id="run"><svg><use href="#i-spark"/></svg><span>Analyze</span></button>
+      </div>
+
+      <div class="card output" id="output">
+        <div class="placeholder" id="placeholder">
+          <div class="ph-art"><svg><use href="#i-hand"/></svg></div>
+          <h3>Your results will appear here</h3>
+          <p>The framework detects the hand, isolates it and fuses the opinions of all models.</p>
+        </div>
+        <div class="loading" id="loading" hidden>
+          <div class="spinner"></div>
+          <h3>Analyzing…</h3>
+          <ol class="ld-steps">
+            <li><svg><use href="#i-scan"/></svg>Detecting the hand with 4 detectors</li>
+            <li><svg><use href="#i-shape"/></svg>Segmenting the hand with 4 models</li>
+            <li><svg><use href="#i-brain"/></svg>Running the members' classifiers</li>
+            <li><svg><use href="#i-spark"/></svg>Fusing all branches</li>
+          </ol>
+        </div>
+        <div id="result-main" hidden></div>
+      </div>
+    </div>
+
+    <div id="result-more" hidden>
+      <div class="block" id="blk-pipeline"><h3><svg><use href="#i-spark"/></svg>Main contribution: the four stages</h3><div class="pipeline" id="pipeline"></div></div>
+      <div class="block" id="blk-branches"><h3><svg><use href="#i-layers"/></svg>Stage 3 branches <small>(fused with equal weights in Stage 4)</small></h3><div class="branches" id="branches"></div></div>
+      <div class="block" id="blk-members"><h3><svg><use href="#i-users"/></svg>Members' models side by side</h3><div class="members-cmp" id="members-cmp"></div></div>
+      <div class="block" id="blk-det"><h3><svg><use href="#i-scan"/></svg>Detection</h3><div class="gallery" id="det"></div></div>
+      <div class="block" id="blk-seg"><h3><svg><use href="#i-shape"/></svg>Segmentation</h3><div class="gallery g5" id="seg"></div></div>
+      <div class="block" id="blk-time"><h3><svg><use href="#i-clock"/></svg>Inference time</h3><div class="timing" id="timing"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="how">
+  <div class="wrap">
+    <div class="sec-head"><span class="pill"><svg><use href="#i-layers"/></svg>Option 2</span><h2>How the framework works</h2>
+      <p>Every member contributed a detector, a segmentation model and classifiers. The framework uses all of them.</p></div>
+    <div class="stages">
+      <div class="stage"><div class="st-num">1</div><div class="st-ic c4"><svg><use href="#i-scan"/></svg></div><h4>Detector ensemble</h4><p>SSD300, Faster R-CNN, RetinaNet and YOLOv8n find the hand. <b>Weighted Boxes Fusion</b> merges their boxes (weights learned on validation).</p></div>
+      <div class="stage"><div class="st-num">2</div><div class="st-ic c5"><svg><use href="#i-shape"/></svg></div><h4>Hand isolation</h4><p>SegFormer, U-Net, DeepLabV3+ and FCN segment the hand; their <b>average mask</b> removes the background inside the crop.</p></div>
+      <div class="stage"><div class="st-num">3</div><div class="st-ic c3"><svg><use href="#i-brain"/></svg></div><h4>Multi-branch classification</h4><p>9 branches: the detectors' class scores, the 4 members' classifiers <b>retrained on the hand</b>, and a fusion of deep + HOG/LBP features.</p></div>
+      <div class="stage"><div class="st-num">4</div><div class="st-ic c1"><svg><use href="#i-spark"/></svg></div><h4>Score fusion</h4><p>Average, weighted voting, stacking and attention were compared; the method with the best <b>validation</b> CV (average) is used.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="results">
+  <div class="wrap">
+    <div class="sec-head"><span class="pill"><svg><use href="#i-chart"/></svg>Test set</span><h2>Results</h2>
+      <p>All numbers are on the held-out test signers (1,976 images). The test set was never used for training, tuning or fusion weights.</p></div>
+    <div class="highlights" id="highlights"></div>
+    <div class="tabs" id="res-tabs">
+      <button class="on" data-t="comparison">Framework vs models</button><button data-t="ablation">Ablation</button>
+      <button data-t="detection">Detection</button><button data-t="segmentation">Segmentation</button><button data-t="a1">Assignment 1 baselines</button>
+    </div>
+    <div class="card table-card"><div id="res-table"></div></div>
+  </div>
+</section>
+
+<section class="sec alt" id="team">
+  <div class="wrap">
+    <div class="sec-head"><span class="pill"><svg><use href="#i-users"/></svg>Team</span><h2>The team and their models</h2></div>
+    <div class="team" id="team-cards"></div>
+  </div>
+</section>
+
+<section class="sec" id="about">
+  <div class="wrap about">
+    <div class="card">
+      <h3><svg><use href="#i-db"/></svg>Dataset</h3>
+      <p><b>ArSL21L</b>: 14,202 images of the 32 letters of the Arabic Sign Language alphabet with hand boxes, signed by 50 people.
+      All models use the same split by signer (train 10,230 · validation 1,996 · test 1,976) and the same 5 folds for cross-validation.
+      800 images have hand masks (made with SAM) for segmentation.</p>
+    </div>
+    <div class="card">
+      <h3><svg><use href="#i-info"/></svg>About the project</h3>
+      <p>CPCS-432 Artificial Intelligence (II), King Abdulaziz University. Supervisor: <b>Dr. Arwa Basbrain</b>.
+      Backend: Flask (all models loaded once at start-up). Frontend: HTML, CSS and JavaScript.</p>
+    </div>
+    <div class="card warn">
+      <h3><svg><use href="#i-alert"/></svg>Educational use only</h3>
+      <p>ArSLVision is a course project. It is <b>not</b> a certified sign-language interpreter and must not be used for communication in medical, legal or emergency situations. It recognises single letters only, not words or sentences.</p>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><img src="/static/logo.png" alt="ArSLVision"><span>© 2026 ArSLVision team · CPCS-432 · For educational use only</span></div></footer>
+<div class="toast" id="toast" hidden><svg><use href="#i-alert"/></svg><span id="toast-msg"></span></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

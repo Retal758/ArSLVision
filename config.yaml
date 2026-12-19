@@ -1,0 +1,73 @@
+# ArSLVision: configuration of the unified program (Part B) and the web application (Part C).
+# All paths are relative to `project_root` (the shared Google Drive folder of the group).
+project_root: /content/drive/MyDrive/CPCS432_assignment1_assignment2
+class_names_yaml: assignment2/Nawal/data_splits/sign.yaml
+device: auto                 # auto | cuda | cpu
+max_upload_mb: 10
+allowed_extensions: [.jpg, .jpeg, .png, .bmp, .webp]
+
+members:
+  Saudah: {name: Saudah Almhary, id: "2206655"}
+  Nawal:  {name: Nawal Alghamdi, id: "2206918"}
+  Retal:  {name: Retal Alzahrani, id: "2207281"}
+  Jana:   {name: Jana Alshehri, id: "2205985"}
+
+# ---------- Assignment 1 (retrained on the shared ArSL21L split) ----------
+a1_dir: Final_Project/A1_Models_Retrained          # <dir>/<Member>/<Member>_<feature>_<clf>.joblib ...
+a1_features:
+  Saudah: [LBP, ORB-BoVW]
+  Nawal:  [HOG, SIFT-BoVW]
+  Retal:  [HOG, SIFT-BoVW]
+  Jana:   [LBP, Gabor]
+
+# ---------- Assignment 2 classifiers (transfer learning, fine-tuning, improved) ----------
+a2_classifiers:
+  Saudah:
+    backbone: DenseNet121
+    models:
+      Transfer learning (T2.1): assignment2/Saudah/results/Saudah_densenet121_T2_1.weights.h5
+      Fine-tuning (T2.2):       assignment2/Saudah/results/Saudah_densenet121_T2_2.weights.h5
+      Improved (T3):            Final_Project/A2_Models_Saved/Saudah/Saudah_densenet121_improved_final.keras
+  Nawal:
+    backbone: MobileNetV2
+    models:
+      Transfer learning (T2.1): assignment2/Nawal/models/mobilenet_tl_final.keras
+      Fine-tuning (T2.2):       assignment2/Nawal/models/mobilenet_ft.keras
+      Improved (T3):            assignment2/Nawal/models/mobilenet_final.keras
+  Retal:
+    backbone: EfficientNetB0
+    models:
+      Transfer learning (T2.1): assignment2/Retal/models/t21_head.keras
+      Fine-tuning (T2.2):       assignment2/Retal/models/t22_finetune.keras
+      Improved (T3):            assignment2/Retal/models/final_model.keras
+  Jana:
+    backbone: ResNet50
+    models:
+      Transfer learning (T2.1): assignment2/jana/Models_Weights/t21_head.pt
+      Fine-tuning (T2.2):       assignment2/jana/Models_Weights/t22_finetune.pt
+      Improved (T3):            assignment2/jana/Models_Weights/final_model.pt
+
+# ---------- Assignment 2 detectors and segmentation models ----------
+detectors:
+  SSD300:       {member: Saudah, path: assignment2/Saudah/results/Saudah_ssd_best.pt}
+  Faster R-CNN: {member: Nawal,  path: assignment2/Nawal/models/frcnn_best.pt}
+  RetinaNet:    {member: Retal,  path: assignment2/Retal/models/retinanet_best.pt}
+  YOLOv8n:      {member: Jana,   path: assignment2/jana/Models_Weights/best.pt}
+segmenters:
+  SegFormer-B0: {member: Saudah, path: assignment2/Saudah/results/Saudah_segformer_retrained_best.pt}
+  U-Net:        {member: Nawal,  path: assignment2/Nawal/models/unet_best.pt}
+  DeepLabV3+:   {member: Retal,  path: assignment2/Retal/models/deeplabv3plus_best.pt}
+  FCN:          {member: Jana,   path: assignment2/jana/Models_Weights/fcn_best.pt}
+display_box_threshold: 0.30   # boxes shown in the detection view
+
+# ---------- Main contribution (Option 2: multi-model framework) ----------
+framework:
+  stage1_2_dir: Final_Project/Framework/Stage1_2
+  stage3_dir:   Final_Project/Framework/Stage3
+  stage4_dir:   Final_Project/Framework/Stage4
+  stage3_arch: {Saudah: densenet121, Nawal: mobilenet_v2, Retal: efficientnet_b0, Jana: resnet50}
+  feature_fusion_file: FF-masked_deep_p_handcrafted.pt
+  wbf: {top_k: 3, iou_thr: 0.55}
+  crop_margin: 1.25
+  mask_size: 128
+  stage3_size: 224
